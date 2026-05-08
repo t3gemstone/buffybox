@@ -51,3 +51,20 @@ subdir('buffyboard')
 if get_option('man')
     subdir('man')
 endif
+
+bash = find_program('bash', required: true)
+dpkg_prog = find_program('dpkg', required: false)
+if dpkg_prog.found()
+    dpkg_arch = run_command(dpkg_prog, '--print-architecture').stdout().strip()
+else
+    dpkg_arch = host_machine.cpu_family()
+endif
+
+package_name = 'buffybox_' + meson.project_version() + '_' + dpkg_arch + '.deb'
+
+custom_target('deb_package',
+    output : package_name,
+    command : [bash, meson.project_source_root() / 'scripts' / 'make-deb.sh', meson.current_build_dir(), meson.current_build_dir() / package_name],
+    build_by_default : false,
+    build_always_stale : true,
+)

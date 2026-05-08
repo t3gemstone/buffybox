@@ -1,0 +1,57 @@
+# T3 Foundation Gemstone Project [t3gemstone.org]
+
+version: '3'
+
+vars:
+  ARCH: '{{ .ARCH | default "arm64" }}'
+  CROSS_COMPILE: '{{ .CROSS_COMPILE | default "aarch64-linux-gnu-" }}'
+
+tasks:
+
+  deps:
+    cmds:
+      - |
+        sudo apt-get install \
+          bc \
+          bison \
+          build-essential \
+          cmake \
+          cpio \
+          debhelper \
+          debhelper-compat \
+          dh-make \
+          fakeroot \
+          flex \
+          gcc-aarch64-linux-gnu \
+          libdrm-dev \
+          libinih-dev \
+          libinput-dev \
+          libncurses-dev \
+          libssl-dev \
+          libsystemd-dev \
+          libudev-dev \
+          libxkbcommon-dev \
+          make \
+          meson \
+          pkg-config \
+          po-debconf \
+          scdoc \
+          systemd-dev \
+          ;
+
+  init:
+    cmds:
+      - git submodule update --init --recursive
+
+  build:
+    deps: [init]
+    cmds:
+      - meson setup build --prefix=/usr
+      - meson compile -C build
+      - meson install -C build --destdir ./dist
+
+  package:
+    deps: [build]
+    cmds:
+      - meson compile -C build
+      - ./scripts/make-deb.sh build
